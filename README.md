@@ -59,11 +59,20 @@ The file must contain an audio stream that FFmpeg can decode. An accepted extens
 
 ## Development
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit, pull request, merge, and release steps.
+
 ```bash
 sudo apt install python3-venv ffmpeg
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m x_transcriber_ui.app
+```
+
+Run the automated checks with:
+
+```bash
+.venv/bin/python -m pytest
+.venv/bin/ruff check x_transcriber_ui tests scripts
 ```
 
 The first transcription downloads the selected Faster-Whisper model into the local Hugging Face cache. CPU processing is always available; CUDA support can be added after the MVP is stable.
@@ -85,7 +94,7 @@ python3 -m venv .venv
 .venv/bin/pip install pyinstaller
 ```
 
-The build script automatically downloads `appimagetool` to `.build-tools/` when it is not already in `PATH`.
+The build script uses `appimagetool` from `PATH` when available. Otherwise it downloads the x86_64 AppImage to `.build-tools/` and verifies it against a pinned SHA-256 checksum in the script. If upstream changes the binary, review and update that checksum deliberately before building.
 You can also install it manually:
 
 ```bash
@@ -94,6 +103,8 @@ curl -fL \
   "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage" \
   -o "$HOME/.local/bin/appimagetool"
 chmod +x "$HOME/.local/bin/appimagetool"
+echo "b90f4a8b18967545fda78a445b27680a1642f1ef9488ced28b65398f2be7add2  $HOME/.local/bin/appimagetool" \
+  | sha256sum --check
 ```
 
 Make `~/.local/bin` available to the current shell:
@@ -162,18 +173,9 @@ Library mismatches and missing shared objects are common in Linux packaged appli
 
 ### Publishing
 
-Publish both the AppImage and a checksum file, for example:
+Release Please monitors Conventional Commits merged to `main`. When merged changes require a release, it opens or updates a release PR containing the version changes in `pyproject.toml` and `x_transcriber_ui/__init__.py`, the `CHANGELOG.md`, and the release manifest. Review the proposed version and notes; merging that PR creates a draft GitHub Release and matching `vX.Y.Z` tag. The release workflow then tests and builds the AppImage on Ubuntu 22.04, verifies the checksum, attaches the AppImage and checksum, and publishes the release.
 
-```bash
-sha256sum dist/x-transcriber-ui.AppImage \
-  > dist/x-transcriber-ui.AppImage.sha256
-```
-
-Provide the following to users:
-
-- `x-transcriber-ui.AppImage`
-- `x-transcriber-ui.AppImage.sha256`
-- Release notes stating the required Linux architecture and RAM
+Before merging a release PR, test the AppImage on a clean Debian-based system as described above. GitHub-hosted CI does not replace compatibility testing on the supported Linux distributions. Normal feature PRs do not upload binaries or require manual version edits. See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, and release details.
 
 ## Optional Debian package
 
