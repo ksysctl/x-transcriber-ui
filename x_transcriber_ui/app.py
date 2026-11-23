@@ -2,7 +2,6 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QThread, Signal, Slot
-from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QHBoxLayout, QLabel,
     QMainWindow, QProgressBar, QPushButton, QTextEdit, QVBoxLayout,

@@ -66,6 +66,13 @@ python3 -m venv .venv
 .venv/bin/python -m x_transcriber_ui.app
 ```
 
+Run the automated checks with:
+
+```bash
+.venv/bin/python -m pytest
+.venv/bin/ruff check x_transcriber_ui tests scripts
+```
+
 The first transcription downloads the selected Faster-Whisper model into the local Hugging Face cache. CPU processing is always available; CUDA support can be added after the MVP is stable.
 
 Supported extensions are defined by `AUDIO_EXTENSIONS` in `x_transcriber_ui/audio.py`. Keep that list, the file chooser filter in `x_transcriber_ui/app.py`, and `tests/test_audio.py` in sync when changing supported inputs. The extension check is only a filename filter; FFmpeg must still be able to decode the file's actual audio stream.
@@ -85,7 +92,7 @@ python3 -m venv .venv
 .venv/bin/pip install pyinstaller
 ```
 
-The build script automatically downloads `appimagetool` to `.build-tools/` when it is not already in `PATH`.
+The build script uses `appimagetool` from `PATH` when available. Otherwise it downloads the x86_64 AppImage to `.build-tools/` and verifies it against a pinned SHA-256 checksum in the script. If upstream changes the binary, review and update that checksum deliberately before building.
 You can also install it manually:
 
 ```bash
@@ -94,6 +101,8 @@ curl -fL \
   "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage" \
   -o "$HOME/.local/bin/appimagetool"
 chmod +x "$HOME/.local/bin/appimagetool"
+echo "b90f4a8b18967545fda78a445b27680a1642f1ef9488ced28b65398f2be7add2  $HOME/.local/bin/appimagetool" \
+  | sha256sum --check
 ```
 
 Make `~/.local/bin` available to the current shell:
@@ -162,18 +171,19 @@ Library mismatches and missing shared objects are common in Linux packaged appli
 
 ### Publishing
 
-Publish both the AppImage and a checksum file, for example:
+GitHub Actions runs tests, builds the AppImage on Ubuntu 22.04, verifies the checksum, and publishes both artifacts when a `vX.Y.Z` tag is pushed. The tag must match the package version in `pyproject.toml`. Before tagging a release:
 
-```bash
-sha256sum dist/x-transcriber-ui.AppImage \
-  > dist/x-transcriber-ui.AppImage.sha256
-```
+1. Update `pyproject.toml` to the release version and confirm the test and lint checks pass.
+2. Review the user-visible changes and compatibility requirements for the generated release notes.
+3. Test the AppImage on a clean Debian-based system, as described above.
+4. Create and push an annotated version tag, for example:
 
-Provide the following to users:
+   ```bash
+   git tag -a v0.1.0 -m "v0.1.0"
+   git push origin v0.1.0
+   ```
 
-- `x-transcriber-ui.AppImage`
-- `x-transcriber-ui.AppImage.sha256`
-- Release notes stating the required Linux architecture and RAM
+The workflow attaches `x-transcriber-ui.AppImage` and `x-transcriber-ui.AppImage.sha256` to the GitHub Release. Verify both artifacts and the generated notes before announcing the release. GitHub-hosted CI does not replace testing on the supported Linux distributions.
 
 ## Optional Debian package
 

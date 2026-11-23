@@ -14,6 +14,7 @@ APPIMAGETOOL="$(command -v appimagetool 2>/dev/null || true)"
 if [[ -z "$APPIMAGETOOL" ]]; then
   mkdir -p "$ROOT/.build-tools"
   APPIMAGETOOL="$ROOT/.build-tools/appimagetool-x86_64.AppImage"
+  APPIMAGETOOL_SHA256="b90f4a8b18967545fda78a445b27680a1642f1ef9488ced28b65398f2be7add2"
   if [[ ! -x "$APPIMAGETOOL" ]]; then
     echo "Downloading appimagetool..."
     if ! curl -fL \
@@ -25,6 +26,11 @@ if [[ -z "$APPIMAGETOOL" ]]; then
       exit 1
     fi
     chmod +x "$APPIMAGETOOL"
+  fi
+  if ! printf '%s  %s\n' "$APPIMAGETOOL_SHA256" "$APPIMAGETOOL" | sha256sum --check --status; then
+    echo "The appimagetool download does not match the pinned SHA-256 checksum." >&2
+    echo "Remove .build-tools/appimagetool-x86_64.AppImage and review the pinned checksum before rebuilding." >&2
+    exit 1
   fi
 fi
 
