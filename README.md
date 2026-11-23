@@ -59,6 +59,8 @@ The file must contain an audio stream that FFmpeg can decode. An accepted extens
 
 ## Development
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit, pull request, merge, and release steps.
+
 ```bash
 sudo apt install python3-venv ffmpeg
 python3 -m venv .venv
