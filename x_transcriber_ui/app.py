@@ -22,6 +22,7 @@ from .transcribe import TranscriptionCancelled, transcribe_file
 class Worker(QObject):
     finished = Signal(str, str)
     progress = Signal(float)
+    status = Signal(str)
     error = Signal(str)
     cancelled = Signal()
 
@@ -46,6 +47,7 @@ class Worker(QObject):
                 self.language,
                 self.progress.emit,
                 lambda: self._cancelled,
+                self.status.emit,
             )
             if not self._cancelled:
                 self.finished.emit(
@@ -182,6 +184,7 @@ class MainWindow(QMainWindow):
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
         self.worker.progress.connect(self.update_progress)
+        self.worker.status.connect(self.statusBar().showMessage)
         self.worker.finished.connect(self.finish_transcription)
         self.worker.error.connect(self.show_error)
         self.worker.cancelled.connect(self.finish_cancelled)
