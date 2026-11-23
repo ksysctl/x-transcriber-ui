@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=X Transcriber
+Comment=Transcribe Spanish and English audio locally
+Exec=x-transcriber-ui
+Icon=x-transcriber-ui
+Categories=AudioVideo;Audio;Utility;
+Terminal=false
+StartupNotify=true
