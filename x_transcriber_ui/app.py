@@ -101,6 +101,7 @@ class MainWindow(QMainWindow):
         model_index = self.model_box.findText(self.settings["model"])
         self.model_box.setCurrentIndex(max(model_index, 0))
         options_row.addWidget(self.model_box)
+        options_row.addWidget(QLabel("Speech model: larger can be more accurate, but slower."))
         options_row.addStretch()
         layout.addLayout(options_row)
 
@@ -125,7 +126,18 @@ class MainWindow(QMainWindow):
         layout.addLayout(action_row)
 
         self.statusBar()
+        self.model_box.currentTextChanged.connect(self.show_model_description)
+        self.show_model_description(self.model_box.currentText())
         self.setCentralWidget(central)
+
+    def show_model_description(self, model: str) -> None:
+        descriptions = {
+            "tiny": "Tiny model: fastest, but generally less accurate.",
+            "base": "Base model: a balance of speed and accuracy.",
+            "small": "Small model: potentially more accurate, but slower.",
+            "medium": "Medium model: potentially more accurate, but slower and uses more memory.",
+        }
+        self.statusBar().showMessage(descriptions[model])
 
     def select_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
