@@ -14,6 +14,7 @@
 
 ## Checklist
 
+- [ ] PR title follows Conventional Commits (for example, `feat: add timestamp export`)
 - [ ] Documentation updated when behavior or instructions changed
 - [ ] No generated binaries, build output, or local environment files included
 - [ ] Breaking changes are identified in the PR title/body

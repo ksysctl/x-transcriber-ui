@@ -173,19 +173,9 @@ Library mismatches and missing shared objects are common in Linux packaged appli
 
 ### Publishing
 
-GitHub Actions runs tests, builds the AppImage on Ubuntu 22.04, verifies the checksum, and publishes both artifacts when a `vX.Y.Z` tag is pushed. The tag must match the package version in `pyproject.toml`. Before tagging a release:
+Release Please monitors Conventional Commits merged to `main`. When merged changes require a release, it opens or updates a release PR containing the version changes in `pyproject.toml` and `x_transcriber_ui/__init__.py`, the `CHANGELOG.md`, and the release manifest. Review the proposed version and notes; merging that PR creates a draft GitHub Release and matching `vX.Y.Z` tag. The release workflow then tests and builds the AppImage on Ubuntu 22.04, verifies the checksum, attaches the AppImage and checksum, and publishes the release.
 
-1. Update `pyproject.toml` to the release version and confirm the test and lint checks pass.
-2. Review the user-visible changes and compatibility requirements for the generated release notes.
-3. Test the AppImage on a clean Debian-based system, as described above.
-4. Create and push an annotated version tag, for example:
-
-   ```bash
-   git tag -a v0.1.0 -m "v0.1.0"
-   git push origin v0.1.0
-   ```
-
-The workflow attaches `x-transcriber-ui.AppImage` and `x-transcriber-ui.AppImage.sha256` to the GitHub Release. Verify both artifacts and the generated notes before announcing the release. GitHub-hosted CI does not replace testing on the supported Linux distributions.
+Before merging a release PR, test the AppImage on a clean Debian-based system as described above. GitHub-hosted CI does not replace compatibility testing on the supported Linux distributions. Normal feature PRs do not upload binaries or require manual version edits. See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, and release details.
 
 ## Optional Debian package
 

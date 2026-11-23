@@ -15,11 +15,13 @@ flowchart TD
     F -- Yes --> G[Squash-merge PR into main]
     G --> H{Ready for a user-facing release?}
     H -- No --> I[Continue development; no binary upload]
-    H -- Yes --> J[Prepare and merge version update]
-    J --> K[Clean-machine AppImage smoke test]
-    K --> L[Push matching vX.Y.Z tag]
-    L --> M[Actions builds AppImage and checksum]
-    M --> N[Actions publishes GitHub Release]
+    H -- Yes --> J[Release Please opens release PR]
+    J --> K[Review version and changelog]
+    K --> L[Clean-machine AppImage smoke test]
+    L --> M[Merge release PR]
+    M --> N[Actions creates tag and draft release]
+    N --> O[Actions builds AppImage and checksum]
+    O --> P[Actions publishes GitHub Release]
 ```
 
 ## 1. Start a change
@@ -80,27 +82,23 @@ Review the diff and wait for CI before merging. Squash merge is the recommended 
 
 ## 4. Prepare and publish a release
 
-The current release workflow is tag-driven:
+Release Please runs on pushes to `main` and interprets merged Conventional Commit subjects:
 
-1. Decide whether the merged changes warrant a release. Suggested version mapping:
-   - `feat:`: minor version bump.
-   - `fix:`: patch version bump.
-   - A breaking change (`!` in the subject or a `BREAKING CHANGE:` footer): major version bump.
-   - `ci:`, `docs:`, and `chore:` do not normally require a release unless they include user-visible changes.
-2. Update the version in `pyproject.toml` in a PR, merge it to `main`, and ensure the README reflects any actual user-facing changes. There is not currently a tracked `CHANGELOG.md`; GitHub generates release notes from merged changes.
-3. Before tagging, build the AppImage and perform the clean Debian-based system smoke test described in the README. The tag workflow publishes automatically, so do not use a tag as a test run.
-4. From the merged version commit on `main`, create and push an annotated tag matching the package version:
+- `feat:` normally requests a minor version bump.
+- `fix:` normally requests a patch version bump.
+- `!` in a Conventional Commit subject or a `BREAKING CHANGE:` footer signals a breaking change. Before `1.0.0`, breaking changes bump the minor version; after `1.0.0`, they bump the major version.
+- `ci:`, `docs:`, and `chore:` do not normally request a release by themselves.
 
-   ```bash
-   git switch main
-   git pull --ff-only origin main
-   git tag -a vX.Y.Z -m "vX.Y.Z"
-   git push origin vX.Y.Z
-   ```
+When a release is warranted:
 
-5. GitHub Actions verifies the tag against `pyproject.toml`, runs tests and lint, builds the AppImage, checks its SHA-256 file, and publishes both files with generated notes. Review the release page and artifacts after publishing.
+1. Release Please opens or updates a release PR. It updates `pyproject.toml`, `x_transcriber_ui/__init__.py`, `.release-please-manifest.json`, and `CHANGELOG.md`; it does not change the README unless a documentation change is part of the release.
+2. Review the proposed version and changelog entries. The release PR is the approval point before publication.
+3. Before merging it, test the AppImage on a clean Debian-based system using the README smoke-test steps. The automated release is built from the release PR's merged tag.
+4. Merge the release PR to `main`. Release Please creates a draft `vX.Y.Z` GitHub Release and tag. In that same workflow run, CI tests and builds the AppImage, verifies its SHA-256 checksum, attaches both artifacts, and publishes the release.
 
-In a future step, Release Please can automate the version/changelog PR based on merged Conventional Commits. If adopted, configure it to create the release/tag and change the AppImage workflow to upload artifacts to that existing GitHub Release rather than creating a duplicate. Until then, version selection and tag creation are manual.
+You do not manually edit the version, create tags, or upload binaries for ordinary releases. The workflow uses `GITHUB_TOKEN`; enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** so Release Please can open its release PR. If CI checks must also run on Release Please-created PRs, configure a repository secret named `RELEASE_PLEASE_TOKEN` with a fine-grained token; GitHub suppresses follow-on workflow runs for PRs created using `GITHUB_TOKEN`.
+
+The current Release Please manifest starts at `0.1.0`. Future releases are derived from conventional commits after the previous release. Branch names and labels do not determine the version; use conventional PR/commit titles.
 
 ## Commit and branch conventions
 
