@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/ksysctl/x-transcriber-ui/compare/v0.2.2...v0.2.3) (2026-11-24)
+
+
+### Bug Fixes
+
+* bundle FFmpeg runtime libraries ([#8](https://github.com/ksysctl/x-transcriber-ui/issues/8)) ([60cc76b](https://github.com/ksysctl/x-transcriber-ui/commit/60cc76ba50f5ef1ec6db5fb783c235b144ae3ff3))
+
 ## [0.2.2](https://github.com/ksysctl/x-transcriber-ui/compare/v0.2.1...v0.2.2) (2026-11-24)
 
 
