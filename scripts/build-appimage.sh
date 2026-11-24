@@ -51,7 +51,7 @@ rm -rf build dist/x-transcriber-ui dist/AppDir
   x_transcriber_ui/__main__.py
 
 APPDIR="$ROOT/dist/AppDir"
-mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/applications"
+mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib/ffmpeg" "$APPDIR/usr/share/applications"
 
 cp -a "dist/x-transcriber-ui" "$APPDIR/usr/lib/x-transcriber-ui"
 cp "$ROOT/x-transcriber-ui.desktop" "$APPDIR/usr/share/applications/"
@@ -77,8 +77,35 @@ cat > "$APPDIR/usr/share/icons/hicolor/scalable/apps/x-transcriber-ui.svg" <<'SV
 SVG
 ln -sfn usr/share/icons/hicolor/scalable/apps/x-transcriber-ui.svg "$APPDIR/x-transcriber-ui.svg"
 
-cp "$FFMPEG" "$APPDIR/usr/bin/ffmpeg"
-chmod +x "$APPDIR/AppRun" "$APPDIR/usr/bin/x-transcriber-ui" "$APPDIR/usr/bin/ffmpeg"
+FFMPEG_DEPS="$(ldd "$FFMPEG")"
+if grep -q "not found" <<< "$FFMPEG_DEPS"; then
+  echo "FFmpeg has unresolved shared-library dependencies:" >&2
+  grep "not found" <<< "$FFMPEG_DEPS" >&2
+  exit 1
+fi
+
+cp "$FFMPEG" "$APPDIR/usr/lib/ffmpeg/ffmpeg.bin"
+while IFS= read -r dependency; do
+  [[ -n "$dependency" ]] || continue
+  library="$(basename "$dependency")"
+  case "$library" in
+    libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libresolv.so.*|libutil.so.*|libanl.so.*|libBrokenLocale.so.*|libthread_db.so.*|libnss_*.so.*|ld-linux*.so.*)
+      continue
+      ;;
+  esac
+  cp -L -- "$dependency" "$APPDIR/usr/lib/ffmpeg/$library"
+done < <(awk '/=> \// {print $3} /^\// {print $1}' <<< "$FFMPEG_DEPS")
+
+cat > "$APPDIR/usr/bin/ffmpeg" <<'WRAPPER'
+#!/usr/bin/env bash
+HERE="$(dirname "$(readlink -f "$0")")"
+APPDIR="$(cd "$HERE/../.." && pwd)"
+export LD_LIBRARY_PATH="$APPDIR/usr/lib/ffmpeg${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$APPDIR/usr/lib/ffmpeg/ffmpeg.bin" "$@"
+WRAPPER
+
+chmod +x "$APPDIR/AppRun" "$APPDIR/usr/bin/x-transcriber-ui" "$APPDIR/usr/bin/ffmpeg" "$APPDIR/usr/lib/ffmpeg/ffmpeg.bin"
+"$APPDIR/usr/bin/ffmpeg" -version >/dev/null
 
 ARCH="$(uname -m)" APPIMAGE_EXTRACT_AND_RUN=1 \
   "$APPIMAGETOOL" --appimage-extract-and-run "$APPDIR" "dist/x-transcriber-ui.AppImage"
