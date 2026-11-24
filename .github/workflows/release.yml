@@ -103,7 +103,10 @@ jobs:
             dist/x-transcriber-ui.AppImage.sha256 \
             --repo "$GITHUB_REPOSITORY" \
             --clobber
-          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq .id)"
+          release_id="$(gh release view "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --json databaseId \
+            --jq .databaseId)"
           gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" \
             --method PATCH \
             --field draft=false
