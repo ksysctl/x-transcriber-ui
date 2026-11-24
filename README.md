@@ -140,6 +140,8 @@ Build the AppImage:
 ./scripts/build-appimage.sh
 ```
 
+For Copilot-assisted packaging, the repository includes a [Linux AppImage build skill](.github/skills/build-linux-appimage/SKILL.md). It prepares the build environment, verifies or installs `appimagetool` and configures `PATH`, runs the README's pytest and Ruff checks, then builds the AppImage and verifies its checksum. A successful build does not replace testing on a clean Debian-based system.
+
 The build script creates:
 
 - `dist/x-transcriber-ui/x-transcriber-ui` — standalone PyInstaller output
