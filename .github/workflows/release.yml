@@ -69,9 +69,7 @@ jobs:
       - name: Build AppImage
         run: ./scripts/build-appimage.sh
       - name: Verify release artifacts
-        run: |
-          cd dist
-          sha256sum --check x-transcriber-ui.AppImage.sha256
+        run: sha256sum --check dist/x-transcriber-ui.AppImage.sha256
       - name: Upload release artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -99,11 +97,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
-          cd dist
-          sha256sum --check x-transcriber-ui.AppImage.sha256
+          sha256sum --check dist/x-transcriber-ui.AppImage.sha256
           gh release upload "$RELEASE_TAG" \
-            x-transcriber-ui.AppImage \
-            x-transcriber-ui.AppImage.sha256 \
+            dist/x-transcriber-ui.AppImage \
+            dist/x-transcriber-ui.AppImage.sha256 \
             --repo "$GITHUB_REPOSITORY" \
             --clobber
           release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq .id)"
