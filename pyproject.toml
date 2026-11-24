@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "x-transcriber-ui"
-version = "0.2.0"
+version = "0.2.1"
 description = "Offline-first desktop audio transcription for Linux"
 requires-python = ">=3.11"
 dependencies = [
