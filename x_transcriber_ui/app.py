@@ -22,6 +22,7 @@ from .transcribe import TranscriptionCancelled, transcribe_file
 class Worker(QObject):
     finished = Signal(str, str)
     progress = Signal(float)
+    status = Signal(str)
     error = Signal(str)
     cancelled = Signal()
 
@@ -46,6 +47,7 @@ class Worker(QObject):
                 self.language,
                 self.progress.emit,
                 lambda: self._cancelled,
+                self.status.emit,
             )
             if not self._cancelled:
                 self.finished.emit(
@@ -101,6 +103,7 @@ class MainWindow(QMainWindow):
         model_index = self.model_box.findText(self.settings["model"])
         self.model_box.setCurrentIndex(max(model_index, 0))
         options_row.addWidget(self.model_box)
+        options_row.addWidget(QLabel("Speech model: larger can be more accurate, but slower."))
         options_row.addStretch()
         layout.addLayout(options_row)
 
@@ -125,7 +128,18 @@ class MainWindow(QMainWindow):
         layout.addLayout(action_row)
 
         self.statusBar()
+        self.model_box.currentTextChanged.connect(self.show_model_description)
+        self.show_model_description(self.model_box.currentText())
         self.setCentralWidget(central)
+
+    def show_model_description(self, model: str) -> None:
+        descriptions = {
+            "tiny": "Tiny model: fastest, but generally less accurate.",
+            "base": "Base model: a balance of speed and accuracy.",
+            "small": "Small model: potentially more accurate, but slower.",
+            "medium": "Medium model: potentially more accurate, but slower and uses more memory.",
+        }
+        self.statusBar().showMessage(descriptions[model])
 
     def select_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -170,6 +184,7 @@ class MainWindow(QMainWindow):
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
         self.worker.progress.connect(self.update_progress)
+        self.worker.status.connect(self.statusBar().showMessage)
         self.worker.finished.connect(self.finish_transcription)
         self.worker.error.connect(self.show_error)
         self.worker.cancelled.connect(self.finish_cancelled)

@@ -16,15 +16,28 @@ def transcribe_file(
     language: str,
     progress_callback,
     cancel_check,
+    status_callback,
 ):
     try:
         from faster_whisper import WhisperModel
+        from faster_whisper.utils import download_model
+        from huggingface_hub.errors import LocalEntryNotFoundError
     except ImportError as exc:
         raise RuntimeError(
             "The faster-whisper package is missing. Install the application dependencies."
         ) from exc
 
+    try:
+        download_model(model_name, local_files_only=True)
+    except LocalEntryNotFoundError:
+        status_callback(
+            f"Downloading {model_name} model (first use may take a while)..."
+        )
+    else:
+        status_callback(f"Loading {model_name} model...")
+
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
+    status_callback("Transcribing...")
     selected_language = None if language == "auto" else language
     segments, info = model.transcribe(
         str(wav_path),

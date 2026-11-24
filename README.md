@@ -46,6 +46,16 @@ Then:
 4. Start transcription and wait for the progress indicator to finish.
 5. Find the generated `.txt` transcript and the `-timestamps.txt` transcript beside the source file unless an output directory is configured. The timestamped version prefixes each recognized speech segment with its approximate start time (`[HH:MM:SS]`).
 
+### Model downloads
+
+Faster-Whisper downloads the selected model the first time it is used and stores it in the Hugging Face cache. On Linux, the default location is:
+
+```text
+~/.cache/huggingface/hub/
+```
+
+Each model is cached for later use, so it does not need to be downloaded again unless the cache is removed. Set `HF_HOME` or `HF_HUB_CACHE` before launching the app to use a different cache location.
+
 Timestamps come from the speech-recognition model and are approximate. A segment may contain more than one sentence, so the timestamped transcript is not guaranteed to have a separate timestamp for every sentence.
 
 ### Supported media
@@ -129,6 +139,8 @@ Build the AppImage:
 ```bash
 ./scripts/build-appimage.sh
 ```
+
+For Copilot-assisted packaging, the repository includes a [Linux AppImage build skill](.github/skills/build-linux-appimage/SKILL.md). It prepares the build environment, verifies or installs `appimagetool` and configures `PATH`, runs the README's pytest and Ruff checks, then builds the AppImage and verifies its checksum. A successful build does not replace testing on a clean Debian-based system.
 
 The build script creates:
 
