@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/ksysctl/x-transcriber-ui/compare/v0.2.1...v0.2.2) (2026-11-24)
+
+
+### Bug Fixes
+
+* resolve draft release before publishing ([0a93483](https://github.com/ksysctl/x-transcriber-ui/commit/0a93483861e0df36539d544680b5b3d2c055d917))
+
 ## [0.2.1](https://github.com/ksysctl/x-transcriber-ui/compare/v0.2.0...v0.2.1) (2026-11-24)
 
 
