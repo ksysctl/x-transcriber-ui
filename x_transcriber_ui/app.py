@@ -1,3 +1,5 @@
+"""PySide6 desktop interface for offline transcription."""
+
 import sys
 from pathlib import Path
 
@@ -20,6 +22,8 @@ from .transcribe import TranscriptionCancelled, transcribe_file
 
 
 class Worker(QObject):
+    """Run audio preparation and transcription outside the UI thread."""
+
     finished = Signal(str, str)
     progress = Signal(float)
     status = Signal(str)
@@ -27,6 +31,7 @@ class Worker(QObject):
     cancelled = Signal()
 
     def __init__(self, source: str, model: str, language: str) -> None:
+        """Initialize a worker for the selected file and transcription options."""
         super().__init__()
         self.source = source
         self.model = model
@@ -34,10 +39,12 @@ class Worker(QObject):
         self._cancelled = False
 
     def cancel(self) -> None:
+        """Request cancellation of the current transcription."""
         self._cancelled = True
 
     @Slot()
     def run(self) -> None:
+        """Prepare audio and emit transcription results or status updates."""
         tempdir = None
         try:
             wav_path, tempdir = prepare_audio(self.source)
@@ -64,7 +71,10 @@ class Worker(QObject):
 
 
 class MainWindow(QMainWindow):
+    """Provide the desktop transcription interface and file controls."""
+
     def __init__(self) -> None:
+        """Initialize the application window and persistent UI settings."""
         super().__init__()
         self.settings = Settings()
         self.source_path: str | None = None
@@ -133,6 +143,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
     def show_model_description(self, model: str) -> None:
+        """Display the selected speech model's speed and accuracy tradeoff."""
         descriptions = {
             "tiny": "Tiny model: fastest, but generally less accurate.",
             "base": "Base model: a balance of speed and accuracy.",
@@ -142,6 +153,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(descriptions[model])
 
     def select_file(self) -> None:
+        """Open the media file chooser and select a supported source."""
         path, _ = QFileDialog.getOpenFileName(
             self,
             "Select an audio or video file",
@@ -152,6 +164,7 @@ class MainWindow(QMainWindow):
             self.set_source(path)
 
     def set_source(self, path: str) -> None:
+        """Validate and record a selected source file."""
         if not is_supported(path):
             self.statusBar().showMessage("Unsupported file type")
             return
@@ -161,6 +174,7 @@ class MainWindow(QMainWindow):
         self.settings["recent_files"] = recent[:10]
 
     def start_transcription(self) -> None:
+        """Persist UI options and start transcription on a worker thread."""
         if not self.source_path:
             self.statusBar().showMessage("Select an audio or video file first")
             return
@@ -195,15 +209,18 @@ class MainWindow(QMainWindow):
         self.thread.start()
 
     def cancel_transcription(self) -> None:
+        """Cancel the active transcription worker."""
         if self.worker:
             self.worker.cancel()
             self.statusBar().showMessage("Cancelling...")
 
     def update_progress(self, fraction: float) -> None:
+        """Update the progress bar and status label."""
         self.progress.setValue(int(fraction * 100))
         self.statusBar().showMessage(f"Transcribing... {int(fraction * 100)}%")
 
     def finish_transcription(self, text: str, timestamped_text: str) -> None:
+        """Save completed transcripts and update the result controls."""
         self.text.setPlainText(text)
         try:
             output_dir = self.settings["output_dir"] or None
@@ -228,14 +245,17 @@ class MainWindow(QMainWindow):
         self.reset_controls()
 
     def show_error(self, message: str) -> None:
+        """Display a transcription error and reset the controls."""
         self.statusBar().showMessage(f"Error: {message}")
         self.reset_controls()
 
     def finish_cancelled(self) -> None:
+        """Display cancellation status and reset the controls."""
         self.statusBar().showMessage("Cancelled")
         self.reset_controls()
 
     def reset_controls(self) -> None:
+        """Restore the controls after a completed, cancelled, or failed job."""
         self.transcribe_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
         self.thread = None
@@ -243,6 +263,7 @@ class MainWindow(QMainWindow):
 
 
 def main() -> int:
+    """Create the Qt application and run the desktop event loop."""
     app = QApplication(sys.argv)
     app.setApplicationName("X Transcriber")
     window = MainWindow()

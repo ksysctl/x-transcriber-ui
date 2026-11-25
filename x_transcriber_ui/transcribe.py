@@ -1,12 +1,18 @@
+"""Faster-Whisper transcription and cancellation support."""
+
 from typing import NamedTuple
 
 
 class TranscriptSegment(NamedTuple):
+    """A transcript segment with its start time and text."""
+
     start: float
     text: str
 
 
 class TranscriptionCancelled(RuntimeError):
+    """Raised when a transcription job is cancelled."""
+
     pass
 
 
@@ -18,6 +24,7 @@ def transcribe_file(
     cancel_check,
     status_callback,
 ):
+    """Transcribe a WAV file and report progress through callbacks."""
     try:
         from faster_whisper import WhisperModel
         from faster_whisper.utils import download_model

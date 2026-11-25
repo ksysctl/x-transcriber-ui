@@ -1,3 +1,5 @@
+"""Audio file validation and FFmpeg-based WAV preparation."""
+
 from pathlib import Path
 import os
 import shutil
@@ -12,10 +14,12 @@ AUDIO_EXTENSIONS = {
 
 
 def is_supported(path: str | Path) -> bool:
+    """Return whether a path has one of the supported media extensions."""
     return Path(path).suffix.lower() in AUDIO_EXTENSIONS
 
 
 def prepare_audio(path: str | Path) -> tuple[Path, tempfile.TemporaryDirectory]:
+    """Convert a media file to the mono 16 kHz WAV format used by Whisper."""
     app_dir = Path(os.environ.get("APPDIR", ""))
     bundled_ffmpeg = app_dir / "usr" / "bin" / "ffmpeg"
     ffmpeg = str(bundled_ffmpeg) if bundled_ffmpeg.is_file() else shutil.which("ffmpeg")

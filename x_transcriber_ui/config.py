@@ -1,9 +1,14 @@
+"""Persistent application settings."""
+
 from pathlib import Path
 import json
 
 
 class Settings:
+    """Load, update, and save application settings."""
+
     def __init__(self) -> None:
+        """Initialize the settings path and default values."""
         self.path = Path.home() / ".config" / "x-transcriber-ui" / "settings.json"
         self.data = {
             "language": "es",
@@ -14,6 +19,7 @@ class Settings:
         self.load()
 
     def load(self) -> None:
+        """Load settings from disk when a valid JSON file exists."""
         if self.path.exists():
             try:
                 stored = json.loads(self.path.read_text(encoding="utf-8"))
@@ -22,6 +28,7 @@ class Settings:
                 pass
 
     def save(self) -> None:
+        """Persist the current settings to disk."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
 
