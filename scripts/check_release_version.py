@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+"""Validate release tags and version values across project manifests."""
+
 import json
 import re
 import sys
@@ -14,6 +16,7 @@ INIT_FILE = ROOT / "x_transcriber_ui" / "__init__.py"
 
 
 def main() -> int:
+    """Check a release tag against the project version metadata."""
     if len(sys.argv) != 2:
         print("Usage: check_release_version.py vX.Y.Z", file=sys.stderr)
         return 2

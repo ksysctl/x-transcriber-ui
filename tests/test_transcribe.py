@@ -1,3 +1,5 @@
+"""Tests for Faster-Whisper status reporting and transcription setup."""
+
 from types import SimpleNamespace
 
 import faster_whisper
@@ -23,11 +25,16 @@ from x_transcriber_ui.transcribe import transcribe_file
 def test_transcribe_reports_model_load_status(
     monkeypatch, cache_lookup, expected_status
 ):
+    """Report loading or downloading status before transcription starts."""
     class FakeModel:
+        """Minimal Whisper model replacement for status tests."""
+
         def __init__(self, *_args, **_kwargs):
+            """Accept the constructor arguments used by transcribe_file."""
             pass
 
         def transcribe(self, *_args, **_kwargs):
+            """Return an empty segment iterator for the test model."""
             return iter(()), SimpleNamespace(duration=0)
 
     monkeypatch.setattr(faster_whisper, "WhisperModel", FakeModel)

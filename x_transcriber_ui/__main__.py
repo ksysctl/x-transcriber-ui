@@ -1,3 +1,5 @@
+"""Application entry point for module execution."""
+
 from x_transcriber_ui.app import main
 
 
